@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(node --check server.js)",
+      "Bash(npm run *)",
+      "Bash(node --check controllers/adminController.js)",
+      "Bash(node --check routes/adminRoutes.js)",
+      "Bash(node --check controllers/authController.js)",
+      "Bash(node --check middleware/auth.js)",
+      "Bash(node --check models/User.js)",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}
