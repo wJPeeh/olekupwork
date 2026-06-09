@@ -1,0 +1,14 @@
+{
+  "name": "shifttracker",
+  "version": "1.0.0",
+  "description": "ShiftTracker — full-stack (Express API + React/Vite SPA) served as a single service.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "npm install --prefix server && npm install --prefix client && npm run build --prefix client",
+    "start": "node server/server.js"
+  }
+}
