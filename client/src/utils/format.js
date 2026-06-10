@@ -1,11 +1,15 @@
 // Formatting helpers shared across the app.
 
 export const formatCurrency = (value) =>
-  new Intl.NumberFormat('en-US', {
+  new Intl.NumberFormat('en-IE', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'EUR',
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
+
+// Returns a fraction (e.g. 0.05) of a revenue value, formatted as currency.
+export const formatShare = (value, percent) =>
+  formatCurrency((Number(value) || 0) * percent);
 
 // Seconds -> "HH:MM:SS"
 export const formatDuration = (totalSeconds) => {

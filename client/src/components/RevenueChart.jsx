@@ -44,7 +44,7 @@ const RevenueChart = ({ data = [] }) => {
               tickLine={false}
               axisLine={false}
               width={50}
-              tickFormatter={(v) => `$${v}`}
+              tickFormatter={(v) => `€${v}`}
             />
             <Tooltip
               formatter={(v) => [formatCurrency(v), 'Revenue']}

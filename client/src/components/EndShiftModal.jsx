@@ -29,10 +29,10 @@ const EndShiftModal = ({ open, onClose, onSubmit, submitting }) => {
 
         <form onSubmit={handleSubmit} className="mt-6">
           <label className="label" htmlFor="revenue">
-            Earned amount (USD)
+            Earned amount (EUR)
           </label>
           <div className="relative mt-2">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted">$</span>
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted">€</span>
             <input
               id="revenue"
               type="number"

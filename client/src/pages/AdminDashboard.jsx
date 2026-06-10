@@ -5,7 +5,7 @@ import StatCard from '../components/StatCard.jsx';
 import RevenueChart from '../components/RevenueChart.jsx';
 import AddEmployeeModal from '../components/AddEmployeeModal.jsx';
 import { RevenueIcon, UsersIcon, ClockIcon, PlusIcon } from '../components/icons.jsx';
-import { formatCurrency, formatDuration, formatDateTime } from '../utils/format.js';
+import { formatCurrency, formatShare, formatDuration, formatDateTime } from '../utils/format.js';
 
 const AdminDashboard = () => {
   const [data, setData] = useState(null);
@@ -44,8 +44,8 @@ const AdminDashboard = () => {
         </button>
       </div>
 
-      {/* Stats */}
-      <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Total revenue + shares */}
+      <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           label="Team Revenue (Total)"
           value={formatCurrency(totals?.teamRevenue)}
@@ -53,10 +53,38 @@ const AdminDashboard = () => {
           accent
         />
         <StatCard
+          label="5% Share"
+          value={formatShare(totals?.teamRevenue, 0.05)}
+          icon={<RevenueIcon />}
+        />
+        <StatCard
+          label="30% Share"
+          value={formatShare(totals?.teamRevenue, 0.3)}
+          icon={<RevenueIcon />}
+        />
+      </div>
+
+      {/* MTD revenue + shares */}
+      <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard
           label="Team Revenue MTD"
           value={formatCurrency(totals?.teamRevenueMTD)}
           icon={<RevenueIcon />}
         />
+        <StatCard
+          label="5% Share"
+          value={formatShare(totals?.teamRevenueMTD, 0.05)}
+          icon={<RevenueIcon />}
+        />
+        <StatCard
+          label="30% Share"
+          value={formatShare(totals?.teamRevenueMTD, 0.3)}
+          icon={<RevenueIcon />}
+        />
+      </div>
+
+      {/* Headcount */}
+      <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
         <StatCard label="Employees" value={totals?.employeeCount ?? 0} icon={<UsersIcon />} />
         <StatCard
           label="Active Now"

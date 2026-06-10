@@ -5,7 +5,7 @@ import Layout from '../components/Layout.jsx';
 import StatCard from '../components/StatCard.jsx';
 import RevenueChart from '../components/RevenueChart.jsx';
 import { RevenueIcon, ClockIcon, DashboardIcon, ArrowLeftIcon } from '../components/icons.jsx';
-import { formatCurrency, formatDuration, formatDateTime, formatDate } from '../utils/format.js';
+import { formatCurrency, formatShare, formatDuration, formatDateTime, formatDate } from '../utils/format.js';
 
 const EmployeeDetail = () => {
   const { id } = useParams();
@@ -82,9 +82,18 @@ const EmployeeDetail = () => {
           </div>
 
           {/* Stats */}
-          <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <StatCard label="Total Shifts" value={stats.totalShifts} icon={<DashboardIcon />} />
             <StatCard label="Total Hours" value={`${stats.totalHours}h`} icon={<ClockIcon />} />
+            <StatCard
+              label="Avg Shift Duration"
+              value={formatDuration(stats.avgShiftSeconds)}
+              icon={<ClockIcon />}
+            />
+          </div>
+
+          {/* Revenue + shares */}
+          <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <StatCard
               label="Total Revenue"
               value={formatCurrency(stats.totalRevenue)}
@@ -92,9 +101,14 @@ const EmployeeDetail = () => {
               accent
             />
             <StatCard
-              label="Avg Shift Duration"
-              value={formatDuration(stats.avgShiftSeconds)}
-              icon={<ClockIcon />}
+              label="5% Share"
+              value={formatShare(stats.totalRevenue, 0.05)}
+              icon={<RevenueIcon />}
+            />
+            <StatCard
+              label="30% Share"
+              value={formatShare(stats.totalRevenue, 0.3)}
+              icon={<RevenueIcon />}
             />
           </div>
 
