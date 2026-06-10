@@ -1,7 +1,13 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { body } from 'express-validator';
-import { login, me, createEmployee } from '../controllers/authController.js';
+import {
+  login,
+  me,
+  createEmployee,
+  updateProfile,
+  changePassword,
+} from '../controllers/authController.js';
 import { protect, adminOnly } from '../middleware/auth.js';
 import { handleValidation } from '../middleware/validate.js';
 
@@ -28,6 +34,31 @@ router.post(
 );
 
 router.get('/me', protect, me);
+
+// Update own profile (name / email). Requires the current password.
+router.patch(
+  '/me',
+  protect,
+  [
+    body('name').optional().trim().isLength({ min: 2, max: 60 }).withMessage('Name must be 2-60 characters'),
+    body('email').optional().isEmail().withMessage('Valid email required').normalizeEmail(),
+    body('currentPassword').isString().notEmpty().withMessage('Current password required'),
+  ],
+  handleValidation,
+  updateProfile
+);
+
+// Change own password.
+router.patch(
+  '/password',
+  protect,
+  [
+    body('currentPassword').isString().notEmpty().withMessage('Current password required'),
+    body('newPassword').isLength({ min: 8 }).withMessage('New password must be at least 8 characters'),
+  ],
+  handleValidation,
+  changePassword
+);
 
 router.post(
   '/employees',

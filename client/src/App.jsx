@@ -7,6 +7,7 @@ import EmployeeDashboard from './pages/EmployeeDashboard.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
 import TeamManagement from './pages/TeamManagement.jsx';
 import EmployeeDetail from './pages/EmployeeDetail.jsx';
+import Profile from './pages/Profile.jsx';
 
 // Sends an authenticated user to the right home; otherwise to login.
 const Home = () => {
@@ -54,6 +55,15 @@ const App = () => (
         element={
           <ProtectedRoute role="admin">
             <EmployeeDetail />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <Profile />
           </ProtectedRoute>
         }
       />

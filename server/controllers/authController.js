@@ -50,6 +50,62 @@ export const me = async (req, res, next) => {
 };
 
 /**
+ * PATCH /api/auth/me
+ * Updates the current user's name and/or email. Requires the current password
+ * to confirm identity (important for email changes).
+ */
+export const updateProfile = async (req, res, next) => {
+  try {
+    const { name, email, currentPassword } = req.body;
+
+    // req.user has no password (select:false), so re-fetch with it.
+    const user = await User.findById(req.user.id).select('+password');
+    if (!user) return res.status(401).json({ message: 'Not authorized' });
+
+    if (!(await user.comparePassword(currentPassword))) {
+      return res.status(401).json({ message: 'Current password is incorrect' });
+    }
+
+    if (email && email !== user.email) {
+      const taken = await User.findOne({ email });
+      if (taken) {
+        return res.status(409).json({ message: 'A user with that email already exists' });
+      }
+      user.email = email;
+    }
+    if (name) user.name = name;
+
+    await user.save();
+    res.json({ user: publicUser(user) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * PATCH /api/auth/password
+ * Changes the current user's password (requires the current password).
+ */
+export const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    const user = await User.findById(req.user.id).select('+password');
+    if (!user) return res.status(401).json({ message: 'Not authorized' });
+
+    if (!(await user.comparePassword(currentPassword))) {
+      return res.status(401).json({ message: 'Current password is incorrect' });
+    }
+
+    user.password = newPassword; // pre-save hook re-hashes it
+    await user.save();
+    res.json({ message: 'Password updated successfully' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
  * POST /api/auth/employees  (admin only)
  * Creates a new employee (or admin) account. No public self-registration.
  */

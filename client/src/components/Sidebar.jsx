@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { DashboardIcon, ClockIcon, UsersIcon, LogoutIcon } from './icons.jsx';
+import { DashboardIcon, ClockIcon, UsersIcon, UserIcon, LogoutIcon } from './icons.jsx';
 
 const linkClass = ({ isActive }) =>
   [
@@ -40,6 +40,10 @@ const Sidebar = () => {
             <DashboardIcon /> Dashboard
           </NavLink>
         )}
+
+        <NavLink to="/profile" className={linkClass}>
+          <UserIcon /> Account
+        </NavLink>
       </nav>
 
       {/* User + logout */}
