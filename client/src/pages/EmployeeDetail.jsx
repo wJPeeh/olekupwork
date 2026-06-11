@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api/client.js';
 import Layout from '../components/Layout.jsx';
 import StatCard from '../components/StatCard.jsx';
 import RevenueChart from '../components/RevenueChart.jsx';
-import { RevenueIcon, ClockIcon, DashboardIcon, ArrowLeftIcon } from '../components/icons.jsx';
+import EditRevenueModal from '../components/EditRevenueModal.jsx';
+import { RevenueIcon, ClockIcon, DashboardIcon, ArrowLeftIcon, EditIcon } from '../components/icons.jsx';
 import { formatCurrency, formatShare, formatDuration, formatDateTime, formatDate } from '../utils/format.js';
 
 const EmployeeDetail = () => {
@@ -13,15 +14,18 @@ const EmployeeDetail = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [editShift, setEditShift] = useState(null);
+
+  // Fetch the employee detail (profile + freshly aggregated stats/series).
+  const load = useCallback(async () => {
+    const { data: res } = await api.get(`/admin/employees/${id}`);
+    setData(res);
+  }, [id]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    api
-      .get(`/admin/employees/${id}`)
-      .then(({ data: res }) => {
-        if (active) setData(res);
-      })
+    load()
       .catch((err) => {
         if (active) setError(err.response?.data?.message || 'Could not load employee.');
       })
@@ -31,7 +35,7 @@ const EmployeeDetail = () => {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [load]);
 
   const employee = data?.employee;
   const stats = data?.stats;
@@ -149,7 +153,16 @@ const EmployeeDetail = () => {
                         <td className="px-6 py-4 text-ink">{formatDateTime(s.endTime)}</td>
                         <td className="px-6 py-4 font-mono text-ink">{formatDuration(s.durationSeconds)}</td>
                         <td className="px-6 py-4 text-right font-semibold text-ink">
-                          {formatCurrency(s.revenue)}
+                          <div className="flex items-center justify-end gap-2">
+                            <span>{formatCurrency(s.revenue)}</span>
+                            <button
+                              title="Edit revenue"
+                              onClick={() => setEditShift(s)}
+                              className="rounded-lg p-1.5 text-muted transition-colors hover:bg-black/5 hover:text-ink"
+                            >
+                              <EditIcon width={16} height={16} />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -160,6 +173,15 @@ const EmployeeDetail = () => {
           </div>
         </>
       )}
+
+      {/* Edit a completed shift's revenue, then refetch so every stat updates. */}
+      <EditRevenueModal
+        key={editShift?._id || 'edit-revenue'}
+        open={!!editShift}
+        shift={editShift}
+        onClose={() => setEditShift(null)}
+        onSaved={load}
+      />
     </Layout>
   );
 };

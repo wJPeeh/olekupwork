@@ -6,6 +6,7 @@ import {
   getEmployeeDetail,
   getEmployeeShifts,
   updateEmployee,
+  updateShiftRevenue,
   deleteEmployee,
 } from '../controllers/adminController.js';
 import { protect, adminOnly } from '../middleware/auth.js';
@@ -36,6 +37,22 @@ router.put(
   ],
   handleValidation,
   updateEmployee
+);
+
+router.patch(
+  '/shifts/:shiftId/revenue',
+  [
+    param('shiftId').isMongoId().withMessage('Invalid shift id'),
+    body('revenue')
+      .exists({ checkNull: true })
+      .withMessage('Revenue is required')
+      .bail()
+      .isFloat({ min: 0 })
+      .withMessage('Revenue must be a non-negative number')
+      .toFloat(),
+  ],
+  handleValidation,
+  updateShiftRevenue
 );
 
 router.delete('/employees/:id', idParam, handleValidation, deleteEmployee);

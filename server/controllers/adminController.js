@@ -230,6 +230,41 @@ export const getEmployeeDetail = async (req, res, next) => {
 };
 
 /**
+ * PATCH /api/admin/shifts/:shiftId/revenue
+ * Updates the revenue recorded for a completed shift. The new value flows
+ * straight into every aggregate (total revenue, MTD, charts) on the next read.
+ */
+export const updateShiftRevenue = async (req, res, next) => {
+  try {
+    const { revenue } = req.body;
+
+    const shift = await Shift.findById(req.params.shiftId);
+    if (!shift) {
+      return res.status(404).json({ message: 'Shift not found' });
+    }
+    if (shift.status !== 'completed') {
+      return res.status(400).json({ message: 'Only completed shifts can have their revenue edited' });
+    }
+
+    shift.revenue = revenue;
+    await shift.save();
+
+    res.json({
+      shift: {
+        _id: shift._id,
+        startTime: shift.startTime,
+        endTime: shift.endTime,
+        durationSeconds: shift.durationSeconds,
+        revenue: shift.revenue,
+        status: shift.status,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
  * PUT /api/admin/employees/:id
  * Updates an employee's name and email.
  */
