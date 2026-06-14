@@ -31,6 +31,12 @@ const userSchema = new mongoose.Schema(
       enum: ['employee', 'admin'],
       default: 'employee',
     },
+    // Optional group/team an admin has assigned this user to. Null = unassigned.
+    group: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Group',
+      default: null,
+    },
     // Soft-delete flag. Inactive users keep their shift history but can't log in
     // and are hidden from the main team overview.
     isActive: {

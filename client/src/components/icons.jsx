@@ -112,3 +112,18 @@ export const UserIcon = (p) => (
     <circle cx="12" cy="7" r="4" />
   </svg>
 );
+
+export const MenuIcon = (p) => (
+  <svg {...base} {...p}>
+    <line x1="3" y1="6" x2="21" y2="6" />
+    <line x1="3" y1="12" x2="21" y2="12" />
+    <line x1="3" y1="18" x2="21" y2="18" />
+  </svg>
+);
+
+export const CloseIcon = (p) => (
+  <svg {...base} {...p}>
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);

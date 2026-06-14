@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import api from '../api/client.js';
 
-// Modal for editing an employee's name and email.
-const EditEmployeeModal = ({ open, employee, onClose, onSaved }) => {
-  const [form, setForm] = useState({ name: employee?.name || '', email: employee?.email || '' });
+// Modal for editing an employee's name, email and group.
+const EditEmployeeModal = ({ open, employee, groups = [], onClose, onSaved }) => {
+  const [form, setForm] = useState({
+    name: employee?.name || '',
+    email: employee?.email || '',
+    groupId: employee?.group?.id || '',
+  });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -16,7 +20,8 @@ const EditEmployeeModal = ({ open, employee, onClose, onSaved }) => {
     setError('');
     setSubmitting(true);
     try {
-      const { data } = await api.put(`/admin/employees/${employee.id}`, form);
+      const payload = { ...form, groupId: form.groupId === '' ? null : form.groupId };
+      const { data } = await api.put(`/admin/employees/${employee.id}`, payload);
       onSaved(data.employee);
       onClose();
     } catch (err) {
@@ -47,6 +52,17 @@ const EditEmployeeModal = ({ open, employee, onClose, onSaved }) => {
               onChange={update('email')}
               required
             />
+          </div>
+          <div>
+            <label className="label">Group</label>
+            <select className="input mt-2" value={form.groupId} onChange={update('groupId')}>
+              <option value="">No group</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}

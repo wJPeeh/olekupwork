@@ -5,7 +5,9 @@ import Layout from '../components/Layout.jsx';
 import AddEmployeeModal from '../components/AddEmployeeModal.jsx';
 import EditEmployeeModal from '../components/EditEmployeeModal.jsx';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.jsx';
-import { SearchIcon, EditIcon, TrashIcon, EyeIcon, PlusIcon } from '../components/icons.jsx';
+import ManageGroupsModal from '../components/ManageGroupsModal.jsx';
+import GroupBadge from '../components/GroupBadge.jsx';
+import { SearchIcon, EditIcon, TrashIcon, EyeIcon, PlusIcon, UsersIcon } from '../components/icons.jsx';
 import { formatCurrency, formatDate } from '../utils/format.js';
 
 // Status pill: Inactive (deleted) / On Shift (active green) / Offline.
@@ -35,6 +37,7 @@ const StatusBadge = ({ employee }) => {
 const TeamManagement = () => {
   const navigate = useNavigate();
   const [employees, setEmployees] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
@@ -43,6 +46,7 @@ const TeamManagement = () => {
   const [addOpen, setAddOpen] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [groupsOpen, setGroupsOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -55,9 +59,25 @@ const TeamManagement = () => {
     }
   }, []);
 
+  const loadGroups = useCallback(async () => {
+    try {
+      const { data } = await api.get('/admin/groups');
+      setGroups(data.groups);
+    } catch (err) {
+      // Non-fatal: the page still works without the groups list.
+    }
+  }, []);
+
   useEffect(() => {
     load();
-  }, [load]);
+    loadGroups();
+  }, [load, loadGroups]);
+
+  // A group change can reassign members, so refresh both lists.
+  const handleGroupsChanged = () => {
+    loadGroups();
+    load();
+  };
 
   // Filter by active status, then by name/email (case-insensitive).
   const filtered = useMemo(() => {
@@ -131,6 +151,13 @@ const TeamManagement = () => {
             </button>
           </div>
 
+          <button
+            onClick={() => setGroupsOpen(true)}
+            className="btn shrink-0 border border-black/10 bg-white text-ink hover:bg-black/5"
+          >
+            <UsersIcon width={16} height={16} /> Manage groups
+          </button>
+
           <button onClick={() => setAddOpen(true)} className="btn-dark shrink-0">
             <PlusIcon width={16} height={16} /> Add team member
           </button>
@@ -145,6 +172,7 @@ const TeamManagement = () => {
               <tr className="border-b border-black/5 text-muted">
                 <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">Name</th>
                 <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">Email</th>
+                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">Group</th>
                 <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">Status</th>
                 <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">Shifts</th>
                 <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">Revenue</th>
@@ -157,13 +185,13 @@ const TeamManagement = () => {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-10 text-center text-muted">
+                  <td colSpan={8} className="px-6 py-10 text-center text-muted">
                     Loading…
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-10 text-center text-muted">
+                  <td colSpan={8} className="px-6 py-10 text-center text-muted">
                     {query
                       ? 'No employees match your search.'
                       : !showInactive && inactiveCount > 0
@@ -182,6 +210,13 @@ const TeamManagement = () => {
                   >
                     <td className="px-6 py-4 font-semibold text-ink">{e.name}</td>
                     <td className="px-6 py-4 text-muted">{e.email}</td>
+                    <td className="px-6 py-4">
+                      {e.group ? (
+                        <GroupBadge group={e.group} />
+                      ) : (
+                        <span className="text-xs text-muted/60">—</span>
+                      )}
+                    </td>
                     <td className="px-6 py-4">
                       <StatusBadge employee={e} />
                     </td>
@@ -227,8 +262,15 @@ const TeamManagement = () => {
         key={editTarget?.id || 'edit'}
         open={!!editTarget}
         employee={editTarget}
+        groups={groups}
         onClose={() => setEditTarget(null)}
         onSaved={handleSaved}
+      />
+      <ManageGroupsModal
+        open={groupsOpen}
+        groups={groups}
+        onClose={() => setGroupsOpen(false)}
+        onChanged={handleGroupsChanged}
       />
       <ConfirmDeleteModal
         open={!!deleteTarget}

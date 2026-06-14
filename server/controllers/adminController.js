@@ -1,5 +1,6 @@
 import User from '../models/User.js';
 import Shift from '../models/Shift.js';
+import Group from '../models/Group.js';
 import { buildDailySeries } from './shiftController.js';
 
 const startOfMonth = () => {
@@ -161,7 +162,9 @@ const aggregateByUser = (shifts) => {
  */
 export const listEmployees = async (req, res, next) => {
   try {
-    const employees = await User.find({ role: 'employee' }).sort({ name: 1 });
+    const employees = await User.find({ role: 'employee' })
+      .sort({ name: 1 })
+      .populate('group', 'name color');
     const shifts = await Shift.find({}).select('user status startTime endTime durationSeconds revenue');
     const stats = aggregateByUser(shifts);
 
@@ -173,6 +176,7 @@ export const listEmployees = async (req, res, next) => {
         email: e.email,
         isActive: e.isActive,
         createdAt: e.createdAt,
+        group: e.group ? { id: e.group._id, name: e.group.name, color: e.group.color } : null,
         totalShifts: s.totalShifts || 0,
         totalRevenue: s.totalRevenue || 0,
         hoursWorked: Number(((s.totalSeconds || 0) / 3600).toFixed(2)),
@@ -270,7 +274,7 @@ export const updateShiftRevenue = async (req, res, next) => {
  */
 export const updateEmployee = async (req, res, next) => {
   try {
-    const { name, email } = req.body;
+    const { name, email, groupId } = req.body;
 
     const employee = await User.findOne({ _id: req.params.id, role: 'employee' });
     if (!employee) {
@@ -287,7 +291,21 @@ export const updateEmployee = async (req, res, next) => {
     }
     if (name) employee.name = name;
 
+    // groupId === null clears the assignment; a valid id assigns to that group.
+    if (groupId !== undefined) {
+      if (groupId === null || groupId === '') {
+        employee.group = null;
+      } else {
+        const group = await Group.findById(groupId);
+        if (!group) {
+          return res.status(404).json({ message: 'Group not found' });
+        }
+        employee.group = group._id;
+      }
+    }
+
     await employee.save();
+    await employee.populate('group', 'name color');
 
     res.json({
       employee: {
@@ -296,6 +314,9 @@ export const updateEmployee = async (req, res, next) => {
         email: employee.email,
         isActive: employee.isActive,
         createdAt: employee.createdAt,
+        group: employee.group
+          ? { id: employee.group._id, name: employee.group.name, color: employee.group.color }
+          : null,
       },
     });
   } catch (err) {
